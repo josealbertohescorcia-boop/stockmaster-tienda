@@ -6,6 +6,7 @@ Permite el alta, baja, modificación, búsqueda, filtrado y exportación de prod
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import os
+import config
 import database
 from utils.helpers import format_currency, export_inventory_csv
 
@@ -313,13 +314,13 @@ class ProductDialog(tk.Toplevel):
         # Stock Mínimo
         ttk.Label(main_frame, text="Stock Mínimo (Punto reorden): *").grid(row=7, column=0, sticky="w", **pad_options)
         self.entry_min = ttk.Entry(main_frame, width=28)
-        self.entry_min.insert(0, "5")
+        self.entry_min.insert(0, str(config.DEFAULT_STOCK_MINIMO))
         self.entry_min.grid(row=7, column=1, sticky="w", **pad_options)
 
         # Ubicación en Bodega
         ttk.Label(main_frame, text="Ubicación en Almacén:").grid(row=8, column=0, sticky="w", **pad_options)
         self.entry_loc = ttk.Entry(main_frame, width=28)
-        self.entry_loc.insert(0, "Pasillo 1 - Estante A")
+        self.entry_loc.insert(0, config.DEFAULT_LOCATION)
         self.entry_loc.grid(row=8, column=1, sticky="w", **pad_options)
 
         # Botones de Acción

@@ -4,9 +4,14 @@ reports_view.py - Vista de Reportes Financieros y Análisis de Inventario para S
 
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
-import csv
 import database
-from utils.helpers import format_currency, format_date, export_inventory_csv, export_movements_csv
+from utils.helpers import (
+    format_currency,
+    format_date,
+    export_inventory_csv,
+    export_movements_csv,
+    export_sales_csv,
+)
 
 class ReportsView(ttk.Frame):
     def __init__(self, parent, controller):
@@ -133,14 +138,12 @@ class ReportsView(ttk.Frame):
 
     def export_sales(self):
         sales = database.get_recent_sales(limit=2000)
+        if not sales:
+            messagebox.showwarning("Sin Datos", "No hay ventas registradas para exportar.")
+            return
         path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV", "*.csv")], initialfile="Historial_Ventas.csv")
         if path:
-            try:
-                with open(path, mode="w", newline="", encoding="utf-8-sig") as f:
-                    writer = csv.writer(f)
-                    writer.writerow(["ID", "Folio", "Fecha", "Líneas de Artículos", "Subtotal", "IVA", "Total", "Método de Pago"])
-                    for s in sales:
-                        writer.writerow([s["id"], s["folio"], s["fecha_venta"], s["total_articulos"], f"{s['subtotal']:.2f}", f"{s['iva']:.2f}", f"{s['total']:.2f}", s["metodo_pago"]])
+            if export_sales_csv(sales, path):
                 messagebox.showinfo("Éxito", f"Ventas exportadas en:\n{path}")
-            except Exception as e:
-                messagebox.showerror("Error", f"No se pudo exportar: {e}")
+            else:
+                messagebox.showerror("Error", "No se pudo exportar el archivo CSV.")

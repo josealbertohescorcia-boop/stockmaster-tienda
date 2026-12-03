@@ -223,7 +223,7 @@ class MovementDialog(tk.Toplevel):
         # Usuario Responsable
         ttk.Label(main, text="Usuario Responsable:").grid(row=5, column=0, sticky="w", **pad)
         self.entry_user = ttk.Entry(main, width=20)
-        self.entry_user.insert(0, "Administrador Almacén")
+        self.entry_user.insert(0, database.get_store_settings()["owner_name"])
         self.entry_user.grid(row=5, column=1, sticky="w", **pad)
 
         # Botones
@@ -274,7 +274,7 @@ class MovementDialog(tk.Toplevel):
         if not motivo:
             motivo = f"Movimiento tipo {self.tipo}"
 
-        usuario = self.entry_user.get().strip() or "Administrador"
+        usuario = self.entry_user.get().strip() or None
 
         # Validaciones de regla de negocio
         if self.tipo == "SALIDA" and qty > p["stock_actual"]:

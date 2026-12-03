@@ -84,9 +84,12 @@ class POSView(ttk.Frame):
         right_frame = ttk.LabelFrame(content_pane, text="🛍️ Carrito de Despacho", padding=10)
         content_pane.add(right_frame, weight=3)
 
-        # Tabla del carrito
+        # Tabla del carrito dentro de su propio contenedor para alinear el scrollbar
+        cart_table_frame = ttk.Frame(right_frame)
+        cart_table_frame.pack(fill="both", expand=True)
+
         cart_cols = ("sku", "nombre", "cant", "precio", "total")
-        self.tree_cart = ttk.Treeview(right_frame, columns=cart_cols, show="headings", selectmode="browse")
+        self.tree_cart = ttk.Treeview(cart_table_frame, columns=cart_cols, show="headings", selectmode="browse")
         self.tree_cart.heading("sku", text="SKU")
         self.tree_cart.heading("nombre", text="Producto")
         self.tree_cart.heading("cant", text="Cant.")
@@ -99,9 +102,9 @@ class POSView(ttk.Frame):
         self.tree_cart.column("precio", width=70, anchor="e")
         self.tree_cart.column("total", width=75, anchor="e")
 
-        scroll_cart = ttk.Scrollbar(right_frame, orient="vertical", command=self.tree_cart.yview)
+        scroll_cart = ttk.Scrollbar(cart_table_frame, orient="vertical", command=self.tree_cart.yview)
         self.tree_cart.configure(yscrollcommand=scroll_cart.set)
-        self.tree_cart.pack(side="top", fill="both", expand=True)
+        self.tree_cart.pack(side="left", fill="both", expand=True)
         scroll_cart.pack(side="right", fill="y")
 
         # Botones de eliminar del carrito
@@ -128,7 +131,8 @@ class POSView(ttk.Frame):
         # Fila IVA
         f_iva = tk.Frame(totals_frame, bg="#F1F5F9")
         f_iva.pack(fill="x", pady=2)
-        tk.Label(f_iva, text="IVA (16%):", font=("Helvetica", 10), bg="#F1F5F9", fg="#475569").pack(side="left")
+        self.lbl_iva_title = tk.Label(f_iva, text="IVA (16%):", font=("Helvetica", 10), bg="#F1F5F9", fg="#475569")
+        self.lbl_iva_title.pack(side="left")
         self.lbl_iva = tk.Label(f_iva, text="$0.00", font=("Helvetica", 10, "bold"), bg="#F1F5F9", fg="#1E293B")
         self.lbl_iva.pack(side="right")
 
@@ -159,6 +163,7 @@ class POSView(ttk.Frame):
 
     def refresh(self):
         self.search_catalog()
+        self.update_cart_display()
 
     def search_catalog(self):
         query = self.var_search.get()
@@ -253,9 +258,11 @@ class POSView(ttk.Frame):
                 format_currency(item_tot)
             ))
 
-        iva = subtotal * 0.16
+        iva_rate = database.get_store_settings()["iva_rate"]
+        iva = subtotal * iva_rate
         total = subtotal + iva
 
+        self.lbl_iva_title.config(text=f"IVA ({int(round(iva_rate * 100))}%):")
         self.lbl_subtotal.config(text=format_currency(subtotal))
         self.lbl_iva.config(text=format_currency(iva))
         self.lbl_total.config(text=format_currency(total))
